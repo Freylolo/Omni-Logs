@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version last-->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="reporte_detalles" language="groovy" pageWidth="555" pageHeight="802" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="b2d00bcd-27f2-42ff-ab63-d5e99c9fd072">
+	<property name="ireport.zoom" value="1.6105100000000008"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<scriptlet name="Utils" class="net.sf.jasperreports.engine.JRDefaultScriptlet"/>
+	<parameter name="detalles" class="net.sf.jasperreports.engine.JRDataSource">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="imagenes" class="java.lang.Boolean">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+	</parameter>
+	<field name="descripcion" class="java.lang.String"/>
+	<field name="comentarios" class="java.lang.String"/>
+	<variable name="ExamenSection" class="java.lang.Integer" resetType="Column"/>
+	<group name="IMAGENES" keepTogether="true">
+		<groupExpression><![CDATA[!$F{descripcion}.startsWith( "EXAMENES DE RESONANCIA MAGNETICA" ) && !$F{descripcion}.startsWith( "EXAMENES DE RAYOS X" ) && !$F{descripcion}.startsWith( "EXAMENES DE TOMOGRAFIA" )]]></groupExpression>
+	</group>
+	<group name="TOMOGRAFIA" keepTogether="true">
+		<groupExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE TOMOGRAFIA" )]]></groupExpression>
+		<groupHeader>
+			<band height="19">
+				<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE TOMOGRAFIA" )]]></printWhenExpression>
+				<staticText>
+					<reportElement x="2" y="3" width="227" height="12" uuid="bf86d1c1-cb17-437a-a352-6e1156bfa16e">
+						<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE TOMOGRAFIA" )]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isBold="true" isUnderline="true"/>
+						<paragraph lineSpacing="Single"/>
+					</textElement>
+					<text><![CDATA[EXÁMENES DE TOMOGRAFÍA]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="RAYOS X" keepTogether="true">
+		<groupExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE RAYOS X" )]]></groupExpression>
+		<groupHeader>
+			<band height="19">
+				<property name="local_mesure_unitheight" value="pixel"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE RAYOS X" )]]></printWhenExpression>
+				<staticText>
+					<reportElement x="2" y="3" width="227" height="12" uuid="4f69fa4f-9bd7-4210-89ea-eba4897b81f6">
+						<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE RAYOS X" )]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[EXÁMENES DE RAYOS X]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="RESONANCIA" keepTogether="true">
+		<groupExpression><![CDATA[$F{descripcion}.startsWith( "MAMOGRAFIA DIGITAL" )]]></groupExpression>
+		<groupHeader>
+			<band height="19">
+				<property name="local_mesure_unitheight" value="pixel"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE RESONANCIA MAGNETICA" )]]></printWhenExpression>
+				<staticText>
+					<reportElement x="2" y="3" width="227" height="12" uuid="085452f8-2305-446e-bc9d-a0caab30a6d2">
+						<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE RESONANCIA MAGNETICA" )]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[EXÁMENES DE RESONANCIA MAGNÉTICA]]></text>
+				</staticText>
+			</band>
+			<band height="19">
+				<property name="local_mesure_unitheight" value="pixel"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "MAMOGRAFIA DIGITAL" )]]></printWhenExpression>
+				<staticText>
+					<reportElement x="2" y="3" width="227" height="12" uuid="f50c8a39-8e1c-4a47-a5e8-f39bdf330c37">
+						<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "MAMOGRAFIA DIGITAL" )]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[EXÁMENES DE MAMOGRAFÍA DIGITAL]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="ECOGRAFIA" keepTogether="true">
+		<groupExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE ECOGRAFIA" )]]></groupExpression>
+		<groupHeader>
+			<band height="19">
+				<property name="local_mesure_unitheight" value="pixel"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE ECOGRAFIA" )]]></printWhenExpression>
+				<staticText>
+					<reportElement x="2" y="3" width="227" height="12" uuid="4ec39184-5447-434a-86d8-f17ea5f38dfc">
+						<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "EXAMENES DE ECOGRAFIA" )]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[EXÁMENES DE ECOGRAFÍA]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="PERINATOLOGIA" keepTogether="true">
+		<groupExpression><![CDATA[$F{descripcion}.startsWith( "PERINATOLOGÍA" )]]></groupExpression>
+		<groupHeader>
+			<band height="19">
+				<property name="local_mesure_unitheight" value="pixel"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "PERINATOLOGÍA" )]]></printWhenExpression>
+				<staticText>
+					<reportElement x="2" y="3" width="227" height="12" uuid="66bcaada-3d78-48c0-8aae-89577d016985">
+						<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "PERINATOLOGÍA" )]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[EXÁMENES DE PERINATOLOGÍA]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="DENSITOMETRÍA" keepTogether="true">
+		<groupExpression><![CDATA[$F{descripcion}.startsWith( "DESINTOMETRÍA" )]]></groupExpression>
+		<groupHeader>
+			<band height="19">
+				<property name="local_mesure_unitheight" value="pixel"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "DESINTOMETRÍA" )]]></printWhenExpression>
+				<staticText>
+					<reportElement x="2" y="3" width="227" height="12" uuid="6280365f-3272-4440-aea0-603226203f57">
+						<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "DESINTOMETRÍA" )]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[EXÁMENES DE DESINTOMETRÍA]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="ECOCARDIOGRAFÍA" keepTogether="true">
+		<groupExpression><![CDATA[$F{descripcion}.startsWith( "ECOCARDIOGRAFÍA" )]]></groupExpression>
+		<groupHeader>
+			<band height="19">
+				<property name="local_mesure_unitheight" value="pixel"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "ECOCARDIOGRAFÍA" )]]></printWhenExpression>
+				<staticText>
+					<reportElement x="2" y="3" width="227" height="12" uuid="e87460ab-2c5c-4153-80b1-bcdc6ce532d3">
+						<printWhenExpression><![CDATA[$F{descripcion}.startsWith( "ECOCARDIOGRAFÍA" )]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font size="8" isBold="true" isUnderline="true"/>
+					</textElement>
+					<text><![CDATA[EXÁMENES DE ECOCARDIOGRAFÍA]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<group name="Laboratorio" keepTogether="true">
+		<groupExpression><![CDATA[!$F{descripcion}.startsWith( "ECOCARDIOGRAFÍA" ) &&
+!$F{descripcion}.startsWith( "DESINTOMETRÍA" ) &&
+!$F{descripcion}.startsWith( "PERINATOLOGÍA" ) &&
+!$F{descripcion}.startsWith( "EXAMENES DE ECOGRAFIA" ) &&
+!$F{descripcion}.startsWith( "MAMOGRAFIA DIGITAL" ) &&
+!$F{descripcion}.startsWith( "EXAMENES DE RESONANCIA MAGNETICA" ) &&
+!$F{descripcion}.startsWith( "EXAMENES DE RAYOS X" ) &&
+!$F{descripcion}.startsWith( "EXAMENES DE TOMOGRAFIA" )]]></groupExpression>
+	</group>
+	<detail>
+		<band height="14">
+			<property name="local_mesure_unitheight" value="pixel"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<printWhenExpression><![CDATA[!($F{descripcion}.contains("NOTA")||$F{descripcion}.contains("OTROS")||$F{descripcion}.contains("OTROS ESTUDIOS"))]]></printWhenExpression>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="434" y="0" width="121" height="14" forecolor="#000000" backcolor="#FFFFFF" uuid="509ac072-0dc8-4371-a8b8-0cea24e383e8"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{comentarios}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="2" y="0" width="432" height="14" forecolor="#000000" backcolor="#FFFFFF" uuid="88cb2922-df3f-402f-9d7e-ddbda2cc4469"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="SansSerif" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{imagenes}?$F{descripcion}.replace("EXAMENES DE TOMOGRAFIA - ", "").replace("EXAMENES DE RAYOS X - ", "").replace("EXAMENES DE RESONANCIA MAGNETICA - ", "").replace("MAMOGRAFIA DIGITAL - ","").replace("EXAMENES DE ECOGRAFIA - ","").replace("PERINATOLOGÍA - ","").replace("DESINTOMETRÍA - ","").replace("ECOCARDIOGRAFÍA - ","").replace("ECOGRAFIA CONVENCIONAL - ","").replace("PROCEDIMIENTOS POR ECOGRAFIA - ","").replace("CABEZA - ","").replace("TORAX - ","").replace("ABDOMEN - ","").replace("SERIE TRAUMA DE PELVIS - ","").replace("EXTREMIDADES SUPERIORES - ","").replace("COLUMNA - ","").replace("ESTUDIOS CONTRASTADOS - ","").replace("EXTREMIDADES INFERIORES - ","").replace("OTROS ESTUDIOS - ","").replace("CRANEO - ","").replace("CUELLO - ","").replace("ANGIOTOMOGRAFIA - ","").replace("CARDIACA - ","").replace("PELVIS - ","").replace("ECO VASCULAR PERIFERICO - ","").replace("DENSITOMETRIA OSEA - ","").replace("ECOCARDIOGRAFIA - ",""): $F{descripcion}]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="15">
+			<property name="local_mesure_unitheight" value="pixel"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<printWhenExpression><![CDATA[$F{descripcion}.contains("NOTA")||$F{descripcion}.contains("OTROS")||$F{descripcion}.contains("OTROS ESTUDIOS")]]></printWhenExpression>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="100" y="0" width="455" height="14" forecolor="#000000" backcolor="#FFFFFF" uuid="7608fd85-376f-40b2-943c-8c39e918ff53"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{comentarios}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="2" y="0" width="98" height="15" uuid="6f95e6c9-3583-436a-987e-be19f7f50c01"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="false" isUnderline="false"/>
+				</textElement>
+				<text><![CDATA[OTROS ESTUDIOS]]></text>
+			</staticText>
+		</band>
+	</detail>
+</jasperReport>

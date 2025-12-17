@@ -1,0 +1,104 @@
+global:
+  resolve_timeout: 5m
+  
+route:
+  receiver: Default
+  group_by: ['alertname', 'severity', 'instance']
+  group_wait: 15s
+  group_interval: 30s
+  repeat_interval: 1m  
+
+  routes:
+    - receiver: Critical
+      match: 
+        severity: critical
+      continue: false
+      
+    - receiver: Warning
+      match: 
+        severity: warning
+      continue: false
+      
+    - receiver: Info
+      match:
+        severity: info
+      continue: false
+
+receivers: 
+  - name: Default
+    telegram_configs:
+      - bot_token: 8592744448:AAGd7N5-t2G4U5yVVWyFt0FfR5T38LyiBdA
+        api_url: https://api.telegram.org
+        chat_id: -1003314081110
+        send_resolved: true
+        parse_mode: Markdown
+        message: |
+          🔔 *Nueva Alerta*
+          
+          *Alerta:* {{ .CommonLabels.alertname }}
+          *Severidad:* {{ .CommonLabels.severity }}
+          *Servicio:* {{ .CommonLabels.job }}
+          *Estado:* {{ .Status }}
+          
+          📝 *Resumen:*
+          {{ .CommonAnnotations.summary }}
+          
+          📄 *Descripción:*
+          {{ .CommonAnnotations.description }}
+          
+  - name: Warning
+    telegram_configs:
+      - bot_token: 8592744448:AAGd7N5-t2G4U5yVVWyFt0FfR5T38LyiBdA
+        api_url: https://api.telegram.org
+        chat_id: -1003314081110
+        send_resolved: true
+        parse_mode: Markdown
+        message: |
+          ⚠️ *ADVERTENCIA*
+          
+          *Alerta:* {{ .CommonLabels.alertname }}
+          *Severidad:* {{ .CommonLabels.severity }}
+          *Servicio:* {{ .CommonLabels.job }}
+          
+          📝 {{ .CommonAnnotations.summary }}
+          📄 {{ .CommonAnnotations.description }}
+          
+  - name: Critical
+    telegram_configs:
+      - bot_token: 8592744448:AAGd7N5-t2G4U5yVVWyFt0FfR5T38LyiBdA
+        api_url: https://api.telegram.org
+        chat_id: -1003314081110
+        send_resolved: true
+        parse_mode: Markdown
+        message: |
+          🚨 *ALERTA CRÍTICA* 🚨
+          
+          *Alerta:* {{ .CommonLabels.alertname }}
+          *Severidad:* {{ .CommonLabels.severity }}
+          *Servicio:* {{ .CommonLabels.job }}
+          *Estado:* {{ .Status }}
+          
+          ❗ *Resumen:*
+          {{ .CommonAnnotations.summary }}
+          
+          📄 *Descripción:*
+          {{ .CommonAnnotations.description }}
+                    
+          ⚡ *Acción requerida inmediatamente*
+
+  - name: Info
+    telegram_configs:
+      - bot_token: 8592744448:AAGd7N5-t2G4U5yVVWyFt0FfR5T38LyiBdA
+        api_url: https://api.telegram.org
+        chat_id: -1003314081110
+        send_resolved: true
+        parse_mode: Markdown
+        message: |
+          ℹ️ *Información*
+          
+          *Alerta:* {{ .CommonLabels.alertname }}
+          *Servicio:* {{ .CommonLabels.job }}
+          
+          📝 {{ .CommonAnnotations.summary }}
+          📄 {{ .CommonAnnotations.description }}
+          

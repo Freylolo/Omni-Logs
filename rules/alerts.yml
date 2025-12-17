@@ -1,0 +1,616 @@
+groups:
+  # ========================================
+  # ALERTAS DE SALUD GENERAL DEL SERVICIO
+  # ========================================
+  - name: general-service-health
+    rules:
+
+      # 1. Servicio caído (endpoint /metrics no responde)
+      - alert: TargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service Down"
+          description: "El servicio {{ $labels.instance }} está caído."
+
+      # 2. Demasiados errores 5XX
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m])) 
+          / sum(rate(http_server_requests_seconds_count[5m])) > 0.10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High 5XX error rate"
+          description: "Más del 10% de solicitudes están fallando con error 5xx ({{ $value | humanizePercentage }})."
+
+      # 3. Latencia demasiado alta (95th percentile)
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95, 
+            sum(rate(http_server_requests_seconds_bucket[5m])) by (le)
+          ) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High request latency"
+          description: "Latencia de solicitudes por encima de 500ms: {{ $value | humanizeDuration }} (p95)."
+
+      # 4. CPU alta en contenedores Docker
+      - alert: HighCPUUsage
+        expr: rate(container_cpu_usage_seconds_total{name=~"omapi-service.*"}[5m]) * 100 > 80
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "Uso de CPU del contenedor {{ $labels.name }} por encima del 80% ({{ $value | humanize }}%)."
+
+      # 5. Memoria alta en contenedores Docker
+      - alert: HighMemoryUsage
+        expr: |
+          (container_memory_usage_bytes{name=~"omapi-service.*"} 
+          / container_spec_memory_limit_bytes{name=~"omapi-service.*"}) > 0.85
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High memory usage"
+          description: "Uso de memoria del contenedor {{ $labels.name }} por encima del 85% ({{ $value | humanizePercentage }})."
+
+      # 6. JVM Heap Usage
+      - alert: HighJVMHeapUsage
+        expr: |
+          (jvm_memory_used_bytes{area="heap"} 
+          / jvm_memory_max_bytes{area="heap"}) > 0.80
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High JVM Heap Usage"
+          description: "Uso del Java heap del servicio {{ $labels.instance }} por encima del 80% ({{ $value | humanizePercentage }})."
+
+      # 7. GC Pauses incrementando
+      - alert: ExcessiveGCPause
+        expr: rate(jvm_gc_pause_seconds_count[5m]) > 0.5
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Excessive GC pauses"
+          description: "Más de 0.5 GC pausas por segundo ({{ $value | humanize }} pausas/s) en {{ $labels.instance }}."
+
+      # 8. Muchos 4XX
+      - alert: High4xxRate
+        expr: |
+          sum(rate(http_server_requests_seconds_count{status=~"4.."}[5m])) 
+          / sum(rate(http_server_requests_seconds_count[5m])) > 0.25
+        for: 2m
+        labels:
+          severity: info
+        annotations:
+          summary: "High 4XX rate"
+          description: "Más del 25% de solicitudes retornan respuestas 4xx ({{ $value | humanizePercentage }})."
+
+      # 9. Target ahora está UP
+      - alert: TargetUp
+        expr: up == 1 and (up offset 1m) == 0
+        for: 10s
+        labels:
+          severity: info
+        annotations:
+          summary: "Microservice is now UP!"
+          description: "El servicio {{ $labels.instance }} está operativo nuevamente."
+
+      # 10. Servicio flapping
+      - alert: TargetFlapping
+        expr: changes(up[5m]) > 4
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Service is flapping"
+          description: "El servicio {{ $labels.instance }} ha cambiado de estado {{ $value }} veces en los últimos 5 minutos."
+
+      # 11. CPU Throttling (Docker)
+      - alert: CPUThrottlingHigh
+        expr: |
+          rate(container_cpu_cfs_throttled_seconds_total{name=~"omapi-service.*"}[5m])
+          / rate(container_cpu_cfs_periods_total{name=~"omapi-service.*"}[5m]) > 0.2
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU throttling detectado"
+          description: "El contenedor {{ $labels.name }} está siendo throttled ({{ $value | humanizePercentage }})."
+
+      # 12. OOMKilled (Docker)
+      - alert: ContainerOOMKilled
+        expr: increase(container_oom_events_total{name=~"omapi-service.*"}[5m]) > 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "OOMKilled detectado"
+          description: "El contenedor {{ $labels.name }} fue terminado por falta de memoria."
+
+      # 13. Threads JVM altos
+      - alert: HighJVMThreadCount
+        expr: jvm_threads_live_threads > 300
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Muchos threads JVM"
+          description: "El servicio {{ $labels.instance }} tiene {{ $value }} threads activos (límite: 300)."
+
+      # 14. Latencia por endpoint específica
+      - alert: HighEndpointLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_server_requests_seconds_bucket[5m])) by (le, uri)
+          ) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Endpoint lento"
+          description: "El endpoint {{ $labels.uri }} supera 1s de latencia: {{ $value | humanizeDuration }} (p95)."
+
+      # 15. Reinicios frecuentes de contenedores (CORREGIDO)
+      - alert: ContainerRestartingTooOften
+        expr: changes(container_start_time_seconds{name=~"omapi-service.*"}[10m]) > 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "Reinicios frecuentes de contenedor"
+          description: "El contenedor {{ $labels.name }} se ha reiniciado {{ $value }} veces en los últimos 10 minutos."
+
+  # ========================================
+  # ALERTAS DE BASE DE DATOS Y HIKARICP
+  # ========================================
+  - name: database-health
+    rules:
+
+      # 16. Conexiones HikariCP casi agotadas (CORREGIDO)
+      - alert: HikariCPConnectionPoolExhausted
+        expr: |
+          (hikaricp_connections_active / hikaricp_connections_max) > 0.90
+          or hikaricp_connections_pending > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pool de conexiones DB crítico"
+          description: "Pool {{ $labels.pool }}: usando {{ $value | humanizePercentage }} de conexiones o hay conexiones en espera."
+
+      # 17. Tiempo alto para adquirir conexiones DB
+      - alert: HikariCPHighConnectionAcquisitionTime
+        expr: |
+          histogram_quantile(0.95, 
+            sum(rate(hikaricp_connections_acquire_seconds_bucket[5m])) by (le, pool)
+          ) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tiempo alto para adquirir conexiones DB"
+          description: "El pool {{ $labels.pool }} tarda {{ $value | humanizeDuration }} en obtener conexiones (p95)."
+
+      # 18. Timeouts al obtener conexiones
+      - alert: HikariCPConnectionTimeouts
+        expr: rate(hikaricp_connections_timeout_total[5m]) > 0.1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Timeouts al obtener conexiones DB"
+          description: "{{ $value | humanize }} timeouts/s en el pool {{ $labels.pool }}."
+
+      # 19. Alto rate de creación de conexiones (connection churn)
+      - alert: HikariCPHighConnectionChurn
+        expr: rate(hikaricp_connections_creation_seconds_count[5m]) > 2
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alto rate de creación de conexiones"
+          description: "Se están creando {{ $value | humanize }} conexiones/s en {{ $labels.pool }}. Posible leak o pool pequeño."
+
+      # 20. Conexiones pending (esperando)
+      - alert: HikariCPConnectionsPending
+        expr: hikaricp_connections_pending > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Muchas conexiones en espera"
+          description: "{{ $value }} conexiones esperando en el pool {{ $labels.pool }}."
+
+      # 21. PostgreSQL no responde (CORREGIDO)
+      # Nota: Reemplaza 'postgres-exporter' con el nombre real de tu job de PostgreSQL
+      - alert: PostgreSQLDown
+        expr: up{job="postgres-exporter"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL no responde"
+          description: "La base de datos PostgreSQL {{ $labels.instance }} no responde."
+
+      # 22. Queries lentas en DB (Spring Data)
+      # Ajusta el nombre de la métrica según tu aplicación
+      - alert: HighDBQueryLatency
+        expr: |
+          histogram_quantile(0.95, 
+            sum(rate(spring_data_repository_invocations_seconds_bucket[5m])) by (le)
+          ) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Queries lentas a la DB"
+          description: "Consultas a la base de datos tardan {{ $value | humanizeDuration }} (p95)."
+
+      # 23. Conexiones idle bajas
+      - alert: HikariCPLowIdleConnections
+        expr: |
+          hikaricp_connections_idle 
+          < hikaricp_connections_min
+        for: 3m
+        labels:
+          severity: info
+        annotations:
+          summary: "Conexiones idle por debajo del mínimo"
+          description: "El pool {{ $labels.pool }} tiene menos conexiones idle que el mínimo configurado."
+
+      # 24. Métricas de HikariCP no disponibles
+      - alert: HikariCPMetricsNotReported
+        expr: |
+          absent(hikaricp_connections_active)
+          and on() up{job="omapi-service"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Métricas de HikariCP no disponibles"
+          description: "El servicio está up pero no reporta métricas de HikariCP. Verificar configuración de Micrometer."
+
+  # ========================================
+  # ALERTAS DE JVM Y GARBAGE COLLECTION
+  # ========================================
+  - name: jvm-health
+    rules:
+
+      # 25. Tiempo total en GC muy alto
+      - alert: HighGCTime
+        expr: |
+          rate(jvm_gc_pause_seconds_sum[5m]) 
+          / rate(jvm_gc_pause_seconds_count[5m]) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tiempo alto en Garbage Collection"
+          description: "GC está tomando {{ $value | humanizeDuration }} en promedio en {{ $labels.instance }}."
+
+      # 26. JVM Non-Heap Memory alta
+      - alert: HighJVMNonHeapUsage
+        expr: |
+          (jvm_memory_used_bytes{area="nonheap"} 
+          / jvm_memory_max_bytes{area="nonheap"}) > 0.85
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High JVM Non-Heap Usage"
+          description: "Uso de non-heap memory por encima del 85% en {{ $labels.instance }}."
+
+  # ========================================
+  # ALERTAS DE RED Y ENDPOINTS
+  # ========================================
+  - name: network-health
+    rules:
+
+      # 27. Requests totales muy bajos (posible problema de red/proxy)
+      - alert: LowRequestVolume
+        expr: |
+          sum(increase(http_server_requests_seconds_count[5m])) < 30
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "Volumen de requests muy bajo"
+          description: " El servicio {{ $labels.instance }} recibió solo {{ $value }} requests en los últimos 5 minutos. Verificar conectividad o si el servicio está recibiendo tráfico."
+          
+      # 28. Errores de timeout del cliente
+      - alert: HighClientTimeouts
+        expr: |
+          sum(rate(http_server_requests_seconds_count{status="408"}[5m])) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Muchos timeouts del cliente"
+          description: "{{ $value | humanize }} requests/s terminan en timeout 408."
+
+  # ========================================
+  # ALERTAS DE HEALTH CHECKS Y ACTUATOR
+  # ========================================
+  - name: health-checks
+    rules:
+
+      # 29. Health endpoint no está UP
+      - alert: HealthCheckNotUp
+        expr: |
+          up{job="omapi-service"} == 1 
+          and (health_check_status{status!="UP"} == 1 
+          or absent(health_check_status))
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Health check no está UP"
+          description: "El servicio {{ $labels.instance }} está corriendo pero el health check no reporta status UP."
+
+      # 30. Readiness probe fallando
+      - alert: ReadinessProbeFailing
+        expr: |
+          probe_success{probe_type="readiness"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Readiness probe fallando"
+          description: "El readiness probe de {{ $labels.instance }} está fallando. Servicio podría no estar listo para tráfico."
+
+      # 31. Liveness probe fallando
+      - alert: LivenessProbeFailing
+        expr: |
+          probe_success{probe_type="liveness"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Liveness probe fallando"
+          description: "El liveness probe de {{ $labels.instance }} está fallando. Kubernetes podría reiniciar el pod."
+
+      # 32. Latencia del health endpoint alta
+      - alert: HealthCheckLatencyHigh
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_server_requests_seconds_bucket{uri="/actuator/health"}[5m])) by (le)
+          ) > 3
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Health check endpoint lento"
+          description: "El endpoint /actuator/health tarda {{ $value | humanizeDuration }} en responder (p95)."
+
+      # 33. Disco lleno (filesystem)
+      - alert: DiskSpaceRunningOut
+        expr: |
+          (1 - (node_filesystem_avail_bytes{mountpoint="/"} 
+          / node_filesystem_size_bytes{mountpoint="/"})) > 0.85
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Espacio en disco crítico"
+          description: "El disco en {{ $labels.instance }} está {{ $value | humanizePercentage }} lleno."
+
+      # 34. Inodos del filesystem agotándose
+      - alert: FilesystemInodesRunningOut
+        expr: |
+          (1 - (node_filesystem_files_free{mountpoint="/"} 
+          / node_filesystem_files{mountpoint="/"})) > 0.90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Inodos del filesystem agotándose"
+          description: "Los inodos en {{ $labels.instance }} están {{ $value | humanizePercentage }} agotados."
+
+      # 35. Circuit breaker abierto
+      - alert: CircuitBreakerOpen
+        expr: |
+          resilience4j_circuitbreaker_state{state="open"} > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Circuit breaker abierto"
+          description: "El circuit breaker {{ $labels.name }} está abierto en {{ $labels.instance }}."
+
+      # 36. Circuit breaker half-open prolongado
+      - alert: CircuitBreakerHalfOpenTooLong
+        expr: |
+          resilience4j_circuitbreaker_state{state="half_open"} > 0
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "Circuit breaker en half-open prolongado"
+          description: "El circuit breaker {{ $labels.name }} lleva más de 5min en estado half-open."
+
+      # 37. Alto rate de circuit breaker failures
+      - alert: HighCircuitBreakerFailureRate
+        expr: |
+          rate(resilience4j_circuitbreaker_failure_rate[5m]) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alto rate de fallos en circuit breaker"
+          description: "Circuit breaker {{ $labels.name }} tiene {{ $value | humanizePercentage }} de fallos."
+
+      # 38. Bulkhead queue llena
+      - alert: BulkheadQueueFull
+        expr: |
+          (resilience4j_bulkhead_available_concurrent_calls 
+          / resilience4j_bulkhead_max_allowed_concurrent_calls) < 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Bulkhead queue casi llena"
+          description: "Bulkhead {{ $labels.name }} tiene menos del 10% de slots disponibles."
+
+      # 39. Rate limiter alcanzando límite
+      - alert: RateLimiterNearLimit
+        expr: |
+          rate(resilience4j_ratelimiter_available_permissions[5m]) < 0.1
+        for: 2m
+        labels:
+          severity: info
+        annotations:
+          summary: "Rate limiter cerca del límite"
+          description: "Rate limiter {{ $labels.name }} está cerca de su límite."
+
+  # ========================================
+  # ALERTAS DE DEPENDENCIAS EXTERNAS
+  # ========================================
+  - name: external-dependencies
+    rules:
+
+      # 40. Alta latencia en llamadas HTTP salientes
+      - alert: HighOutboundHTTPLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_client_requests_seconds_bucket[5m])) by (le, uri)
+          ) > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alta latencia en HTTP client"
+          description: "Llamadas salientes a {{ $labels.uri }} tardan {{ $value | humanizeDuration }} (p95)."
+
+      # 41. Alto rate de errores en HTTP client
+      - alert: HighOutboundHTTPErrorRate
+        expr: |
+          sum(rate(http_client_requests_seconds_count{status=~"5.."}[5m])) by (uri)
+          / sum(rate(http_client_requests_seconds_count[5m])) by (uri) > 0.10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alto rate de errores en HTTP client"
+          description: "{{ $value | humanizePercentage }} de llamadas a {{ $labels.uri }} fallan con 5xx."
+
+      # 42. Timeouts en llamadas salientes
+      - alert: OutboundRequestTimeouts
+        expr: |
+          rate(http_client_requests_seconds_count{status="timeout"}[5m]) > 0.5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Timeouts en requests salientes"
+          description: "{{ $value | humanize }} requests/s hacia {{ $labels.uri }} terminan en timeout."
+
+      # 43. Cache hit rate bajo
+      - alert: LowCacheHitRate
+        expr: |
+          (sum(rate(cache_gets_total{result="hit"}[5m])) by (cache)
+          / sum(rate(cache_gets_total[5m])) by (cache)) < 0.5
+        for: 10m
+        labels:
+          severity: info
+        annotations:
+          summary: "Cache hit rate bajo"
+          description: "La cache {{ $labels.cache }} tiene {{ $value | humanizePercentage }} hit rate. Considerar revisar configuración."
+
+      # 44. Cache evictions altos
+      - alert: HighCacheEvictions
+        expr: |
+          rate(cache_evictions_total[5m]) > 10
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "Muchas evictions de cache"
+          description: "La cache {{ $labels.cache }} tiene {{ $value | humanize }} evictions/s. Podría necesitar más memoria."
+
+  # ========================================
+  # ALERTAS DE LOGS Y ERRORES
+  # ========================================
+  - name: logging-health
+    rules:
+
+      # 45. Alto rate de logs ERROR
+      - alert: HighErrorLogRate
+        expr: |
+          rate(logback_events_total{level="error"}[5m]) > 1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alto rate de logs ERROR"
+          description: "{{ $value | humanize }} logs ERROR/s en {{ $labels.instance }}."
+
+      # 46. Alto rate de logs WARN
+      - alert: HighWarnLogRate
+        expr: |
+          rate(logback_events_total{level="warn"}[5m]) > 5
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "Alto rate de logs WARN"
+          description: "{{ $value | humanize }} logs WARN/s en {{ $labels.instance }}."
+
+      # 47. Exceptions no manejadas incrementando
+      - alert: UnhandledExceptionsIncreasing
+        expr: |
+          rate(application_exceptions_total{handled="false"}[5m]) > 0.5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Exceptions no manejadas incrementando"
+          description: "{{ $value | humanize }} exceptions no manejadas/s en {{ $labels.instance }}."
+
+  # ========================================
+  # ALERTAS DE SEGURIDAD Y AUTENTICACIÓN
+  # ========================================
+  - name: security-health
+    rules:
+
+      # 48. Alto rate de autenticaciones fallidas
+      - alert: HighAuthenticationFailureRate
+        expr: |
+          rate(spring_security_authentications_total{result="failure"}[5m]) > 10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Alto rate de autenticaciones fallidas"
+          description: "{{ $value | humanize }} fallos de autenticación/s. Posible ataque."
+
+      # 49. Accesos denegados incrementando
+      - alert: HighAccessDeniedRate
+        expr: |
+          rate(spring_security_authorizations_total{result="denied"}[5m]) > 5
+        for: 2m
+        labels:
+          severity: info
+        annotations:
+          summary: "Alto rate de accesos denegados"
+          description: "{{ $value | humanize }} accesos denegados/s en {{ $labels.instance }}."
+
+      # 50. Sesiones activas cerca del límite
+      - alert: ActiveSessionsNearLimit
+        expr: |
+          (tomcat_sessions_active_current_sessions 
+          / tomcat_sessions_active_max_sessions) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Sesiones activas cerca del límite"
+          description: "{{ $value | humanizePercentage }} de sesiones en uso en {{ $labels.instance }}."

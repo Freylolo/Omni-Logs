@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version last-->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="reporteLaboratorio" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="0c92b366-845e-4d9b-9f23-a2b073373084">
+	<property name="ireport.zoom" value="1.4641000000000006"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="110"/>
+	<parameter name="DataSource" class="net.sf.jasperreports.engine.JRDataSource">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="PathToDetails" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<field name="cabecera.id.codigo" class="java.lang.String"/>
+	<field name="cabecera.fechaSolicitud" class="java.util.Date"/>
+	<field name="cabecera.edadPaciente" class="java.lang.String"/>
+	<field name="cabecera.generoPaciente" class="java.lang.String"/>
+	<field name="cabecera.hcuPaciente" class="java.lang.String"/>
+	<field name="cabecera.nombrePaciente" class="java.lang.String"/>
+	<field name="cabecera.tipo" class="java.lang.String"/>
+	<field name="detalles" class="java.util.List"/>
+	<field name="cabecera.embarazo" class="java.lang.String"/>
+	<field name="cabecera.peso" class="java.lang.String"/>
+	<field name="cabecera.firmaMedico" class="java.lang.String"/>
+	<field name="cabecera.especialidad" class="java.lang.String"/>
+	<field name="cabecera.diagnosticoPaciente" class="java.lang.String"/>
+	<field name="cabecera.nombreMedico" class="java.lang.String"/>
+	<field name="cabecera.talla" class="java.lang.String"/>
+	<field name="cabecera.tratamientoAntibiotico" class="java.lang.String"/>
+	<field name="cabecera.diagnostico2" class="java.lang.String"/>
+	<field name="cabecera.observaciones" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="107" splitType="Stretch">
+			<image>
+				<reportElement x="1" y="0" width="554" height="107" uuid="4970aa60-aa77-4cb2-abd8-03d900608915"/>
+				<imageExpression><![CDATA["/reports/ENCABEZADO-OMNIMÁGENES2022.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="225" splitType="Stretch">
+			<staticText>
+				<reportElement x="172" y="39" width="95" height="12" uuid="8bdbbee1-6639-4f87-9853-fd22677b512f"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Sexo:   M        F]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3" y="39" width="58" height="12" uuid="ef0ff063-38aa-4acf-bbd5-0311e769c313"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Edad:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3" y="15" width="209" height="12" uuid="cb6a93c2-ecc5-4a34-82fc-612b3eed16ec"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nombre del paciente:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="99" y="15" width="282" height="12" uuid="3ff65248-5b8c-45c6-8360-44d551882c0c"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.nombrePaciente}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="34" y="39" width="127" height="12" uuid="2f945b13-6732-470c-bba8-870b76b495a8"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.edadPaciente}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement x="34" y="63" width="127" height="12" uuid="36c10c50-d178-4646-9075-ae86b2544cc2"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.fechaSolicitud}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="3" y="63" width="53" height="12" uuid="3dee7ddd-f746-4d39-9553-8c8bafdc612b"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Fecha:]]></text>
+			</staticText>
+			<rectangle radius="2">
+				<reportElement x="212" y="40" width="8" height="8" uuid="e39400aa-172c-4cbb-865c-249ad4ce555c"/>
+			</rectangle>
+			<rectangle radius="2">
+				<reportElement x="236" y="40" width="8" height="8" uuid="11db9265-d643-441f-b259-be3cb35fede2"/>
+			</rectangle>
+			<staticText>
+				<reportElement x="172" y="63" width="139" height="12" uuid="f5af0134-0c85-4f51-b20b-e172ee515513"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Embarazo: Sí       No]]></text>
+			</staticText>
+			<rectangle radius="2">
+				<reportElement x="225" y="64" width="8" height="8" uuid="e39400aa-172c-4cbb-865c-249ad4ce555c"/>
+			</rectangle>
+			<rectangle radius="2">
+				<reportElement x="249" y="64" width="8" height="8" uuid="11db9265-d643-441f-b259-be3cb35fede2"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="393" y="15" width="162" height="65" uuid="3ee82e61-8868-459e-b66e-a6075bb926da"/>
+			</rectangle>
+			<rectangle>
+				<reportElement x="212" y="40" width="8" height="8" forecolor="#FFFFFF" backcolor="#000000" uuid="8a32f87b-6769-4311-902f-694d75a25bcc">
+					<printWhenExpression><![CDATA[($F{cabecera.generoPaciente} == "Masculino")]]></printWhenExpression>
+				</reportElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="236" y="40" width="8" height="8" forecolor="#FFFFFF" backcolor="#000000" uuid="c52fa360-866c-4bda-9ba3-9af262b31063">
+					<printWhenExpression><![CDATA[($F{cabecera.generoPaciente} == "Femenino")]]></printWhenExpression>
+				</reportElement>
+			</rectangle>
+			<line>
+				<reportElement x="402" y="67" width="143" height="1" uuid="f24f8245-81c0-4408-aae1-eda22d8cb630"/>
+			</line>
+			<staticText>
+				<reportElement x="433" y="69" width="100" height="10" forecolor="#646464" uuid="fa43a52c-7380-4f47-8a87-c9cd24254a0f"/>
+				<textElement>
+					<font size="7" isItalic="true"/>
+				</textElement>
+				<text><![CDATA[Sello y firma del Médico]]></text>
+			</staticText>
+			<rectangle>
+				<reportElement x="225" y="64" width="8" height="8" forecolor="#FFFFFF" backcolor="#000000" uuid="a2284823-3d12-4459-b147-626a24608e21">
+					<printWhenExpression><![CDATA[($F{cabecera.embarazo} == "S")]]></printWhenExpression>
+				</reportElement>
+			</rectangle>
+			<rectangle>
+				<reportElement x="249" y="64" width="8" height="8" forecolor="#FFFFFF" backcolor="#000000" uuid="f7081507-ef35-43e2-ba94-d51399bc00e1">
+					<printWhenExpression><![CDATA[($F{cabecera.embarazo} == "N")]]></printWhenExpression>
+				</reportElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="267" y="63" width="44" height="12" uuid="e93112ac-8b05-4128-ae46-0d224a658388"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Peso:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="346" y="63" width="35" height="12" uuid="5d634a3f-9125-4038-ada5-1ee77751ed6a"/>
+				<textElement textAlignment="Right">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Kg]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="295" y="63" width="70" height="12" uuid="64d2f712-539f-43a2-944d-cbcbd01da7ac"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.peso}]]></textFieldExpression>
+			</textField>
+			<image hAlign="Center">
+				<reportElement x="393" y="16" width="162" height="50" uuid="0c048afd-4d01-4fc5-bee4-10e341f8b1f6">
+					<printWhenExpression><![CDATA[($F{cabecera.firmaMedico}!=null)]]></printWhenExpression>
+				</reportElement>
+				<imageExpression><![CDATA[new java.io.ByteArrayInputStream(org.apache.commons.codec.binary.Base64.decodeBase64($F{cabecera.firmaMedico}.getBytes()))]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement x="3" y="87" width="94" height="12" uuid="795c85b7-e41f-4be2-aed1-25bee9634053"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Diagnóstico:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement x="56" y="87" width="325" height="12" uuid="7135f363-b0a9-4176-8653-b928ae234f3a"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.diagnosticoPaciente}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement x="393" y="93" width="162" height="12" uuid="169cdeef-e69f-410d-9c90-3abc70d887a3"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.nombreMedico}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement x="393" y="81" width="162" height="12" uuid="62a2c66e-a3e9-45bd-a8b8-0e1cedfae4c3"/>
+				<textElement textAlignment="Center">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.especialidad}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="267" y="39" width="44" height="12" uuid="27b231ae-0f74-44ae-a496-11234e9eecac"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Talla:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="295" y="39" width="70" height="12" uuid="29727a2a-559d-4153-bf70-a70d311075a7"/>
+				<textElement textAlignment="Right">
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.talla}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="346" y="39" width="35" height="12" uuid="7f0e329a-04bf-46d9-9f97-5b5f5ed8ac96"/>
+				<textElement textAlignment="Right">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[cm]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="3" y="135" width="169" height="12" uuid="11dd0f16-6b86-4180-8f56-4f4c36bfee17"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Tratamiento antibiótico:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement x="99" y="135" width="446" height="12" uuid="c7da130b-9b59-4863-b7b8-c3cefedfee61"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.tratamientoAntibiotico}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement x="61" y="111" width="320" height="12" uuid="6f70924a-8923-4218-894e-499033c396b5"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.diagnostico2}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="3" y="111" width="94" height="12" uuid="15f65583-3f78-4d05-9568-a24b45714abb"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Diagnóstico 2:]]></text>
+			</staticText>
+			<textField isStretchWithOverflow="true" pattern="" isBlankWhenNull="true">
+				<reportElement x="99" y="160" width="446" height="40" uuid="bdb89546-9089-4d16-bff8-e0818e87b120"/>
+				<textElement>
+					<font size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{cabecera.observaciones}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="3" y="160" width="169" height="12" uuid="76410c8b-c7b1-4286-a7c1-5e66b2997857"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Datos clínicos:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="4" y="205" width="94" height="14" uuid="8f9d4a48-2bb8-4a71-9d33-4da8f8edc592"/>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Descripción]]></text>
+			</staticText>
+			<line>
+				<reportElement x="1" y="219" width="555" height="1" uuid="ac58dc32-4aac-4160-b458-68094a324265"/>
+			</line>
+			<line>
+				<reportElement x="1" y="204" width="555" height="1" uuid="ae2bb45c-5923-4caf-8b85-ee6cbf707fe8"/>
+			</line>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="118" splitType="Stretch">
+			<subreport>
+				<reportElement x="0" y="0" width="555" height="117" uuid="563a63b9-5f15-403e-a011-76a7f4ccfab5"/>
+				<subreportParameter name="imagenes">
+					<subreportParameterExpression><![CDATA[true]]></subreportParameterExpression>
+				</subreportParameter>
+				<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource($F{detalles})]]></dataSourceExpression>
+				<subreportExpression><![CDATA[$P{PathToDetails}]]></subreportExpression>
+			</subreport>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="2" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="97" splitType="Stretch">
+			<image scaleImage="FillFrame">
+				<reportElement x="0" y="0" width="555" height="96" uuid="5e00a060-161c-471b-b438-b623da75ecea"/>
+				<imageExpression><![CDATA["/reports/PIEDEPÁGINA-OMNIMÁGENES2022.jpg"]]></imageExpression>
+			</image>
+		</band>
+	</pageFooter>
+	<summary>
+		<band splitType="Stretch"/>
+	</summary>
+</jasperReport>

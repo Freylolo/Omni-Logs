@@ -1,0 +1,36 @@
+<settings>
+  <profiles>
+    <profile>
+      <id>legacy-jaspersoft</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <repositories>
+        <repository>
+          <id>jasperreports</id>
+          <url>https://jasperreports.sourceforge.net/maven2</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>true</enabled></snapshots>
+        </repository>
+        <repository>
+          <id>jaspersoft-third-party</id>
+          <url>https://jaspersoft.jfrog.io/jaspersoft/third-party-ce-artifacts/</url>
+          <releases><enabled>true</enabled></releases>
+          <snapshots><enabled>true</enabled></snapshots>
+        </repository>
+      </repositories>
+    </profile>
+  </profiles>
+  <mirrors>
+    <mirror>
+      <id>mirror-jasperreports</id>
+      <mirrorOf>jasperreports</mirrorOf>
+      <url>https://jasperreports.sourceforge.net/maven2</url>
+    </mirror>
+    <mirror>
+      <id>mirror-jaspersoft-third-party</id>
+      <mirrorOf>jaspersoft-third-party</mirrorOf>
+      <url>https://jaspersoft.jfrog.io/jaspersoft/third-party-ce-artifacts/</url>
+    </mirror>
+  </mirrors>
+</settings>
